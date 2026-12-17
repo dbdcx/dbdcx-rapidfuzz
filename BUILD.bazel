@@ -1,0 +1,72 @@
+load("@dbdcx//bazel:defs.bzl", "clippy_test", "dbdcx_browser_test", "dbdcx_rust", "rustfmt_test")
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+
+exports_files([
+    "Cargo.lock",
+    "rustfmt.toml",
+])
+
+DEPS = [
+    "@crates//:rapidfuzz",
+    "@crates//:serde",
+    "@crates//:serde_json",
+]
+
+# The extension: rapidfuzz.wasm. Not the crate name rapidfuzz, which is that of the metrics
+dbdcx_rust(
+    name = "rapidfuzz",
+    srcs = glob(["src/**/*.rs"]),
+    crate_name = "dbdcx_rapidfuzz",
+    deps = DEPS,
+)
+
+# The compiled extension on dbdcx-driver: the cases of DuckDB's extension, and the results of Python's rapidfuzz
+rust_test(
+    name = "scores_test",
+    srcs = ["tests/scores.rs"],
+    data = [
+        "tests/expected.json",
+        ":rapidfuzz",
+    ],
+    env = {
+        "EXPECTED_JSON": "$(rootpath tests/expected.json)",
+        "RAPIDFUZZ_WASM": "$(rootpath :rapidfuzz)",
+    },
+    deps = [
+        "@crates//:serde_json",
+        "@dbdcx//packages/dbdcx-driver:dbdcx_driver",
+        "@dbdcx//packages/dbdcx-rust:dbdcx",
+    ],
+)
+
+# The extension in browsers: browser_test_chromium, browser_test_firefox and browser_test_webkit
+dbdcx_browser_test(
+    name = "browser_test",
+    srcs = ["tests/browser.mjs"],
+    extension = ":rapidfuzz",
+)
+
+# Not the default `**`, which follows the bazel-* links at the root
+rustfmt_test(srcs = glob([
+    "src/**/*.rs",
+    "tests/**/*.rs",
+]))
+
+# The sources as a native library, only for the unit tests and clippy
+rust_library(
+    name = "rapidfuzz_native",
+    testonly = True,
+    srcs = glob(["src/**/*.rs"]),
+    deps = DEPS + ["@dbdcx//packages/dbdcx-rust:dbdcx"],
+)
+
+rust_test(
+    name = "unit_test",
+    crate = ":rapidfuzz_native",
+)
+
+clippy_test(deps = [
+    ":rapidfuzz_native",
+    ":scores_test",
+    ":unit_test",
+])

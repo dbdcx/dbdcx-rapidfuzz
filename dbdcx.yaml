@@ -1,0 +1,968 @@
+name: rapidfuzz
+title: RapidFuzz
+description: >
+  Fuzzy string matching, a port of the DuckDB extension rapidfuzz: the ratios of rapidfuzz.fuzz, the distances and
+  similarities of Levenshtein, Damerau-Levenshtein, OSA, Indel, LCSseq, Hamming, Jaro, Jaro-Winkler, Prefix and Postfix,
+  edit operations, and the best matches of a list. Strings are compared by characters, and the scores are those of
+  RapidFuzz.
+version: 0.0.1
+logo:
+  light_theme: logo.svg
+  dark_theme: logo-dark.svg
+
+functions:
+  - name: rapidfuzz_ratio
+    kind: scalar
+    description: >
+      The normalized Indel similarity of two strings, from 0 to 100, like `rapidfuzz.fuzz.ratio` of Python. With
+      score_cutoff, scores below it are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_partial_ratio
+    kind: scalar
+    description: >
+      The best ratio of the shorter string against the substrings of the longer one of its length, for a string that is
+      part of the other. With score_cutoff, scores below it are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_token_sort_ratio
+    kind: scalar
+    description: >
+      The ratio of the strings with their words sorted, so the order of the words does not matter. With score_cutoff,
+      scores below it are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_partial_token_sort_ratio
+    kind: scalar
+    description: The partial ratio of the strings with their words sorted. With score_cutoff, scores below it are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_token_set_ratio
+    kind: scalar
+    description: >
+      Compares the sets of words of the strings, so neither order nor repeated words matter. 100 if the words of one
+      string are a subset of the other. With score_cutoff, scores below it are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_partial_token_set_ratio
+    kind: scalar
+    description: >
+      The partial ratio of the sets of words of the strings. 100 if they have a word in common. With score_cutoff,
+      scores below it are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_token_ratio
+    kind: scalar
+    description: >
+      The higher of token_sort_ratio and token_set_ratio, faster than both. With score_cutoff, scores below it are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_partial_token_ratio
+    kind: scalar
+    description: >
+      The higher of partial_token_sort_ratio and partial_token_set_ratio, faster than both. With score_cutoff, scores
+      below it are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_wratio
+    kind: scalar
+    description: >
+      A combination of the ratio, partial and token scores, weighted by the ratio of the lengths, like
+      `rapidfuzz.fuzz.WRatio` of Python. A good default. With score_cutoff, scores below it are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_qratio
+    kind: scalar
+    description: >
+      The ratio, but 0 if a string is empty, like `rapidfuzz.fuzz.QRatio` of Python. With score_cutoff, scores below it
+      are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_levenshtein_distance
+    kind: scalar
+    description: >
+      Levenshtein: the fewest insertions, deletions and substitutions of characters that turn s1 into s2, weighted by
+      insert_cost, delete_cost and replace_cost (1 by default). The distance, 0 if the strings are equal. Distances
+      above score_cutoff are score_cutoff + 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: insert_cost
+        type: bigint
+        optional: true
+      - name: delete_cost
+        type: bigint
+        optional: true
+      - name: replace_cost
+        type: bigint
+        optional: true
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_levenshtein_similarity
+    kind: scalar
+    description: >
+      Levenshtein: the fewest insertions, deletions and substitutions of characters that turn s1 into s2, weighted by
+      insert_cost, delete_cost and replace_cost (1 by default). The similarity, higher if more alike. Similarities below
+      score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: insert_cost
+        type: bigint
+        optional: true
+      - name: delete_cost
+        type: bigint
+        optional: true
+      - name: replace_cost
+        type: bigint
+        optional: true
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_levenshtein_normalized_distance
+    kind: scalar
+    description: >
+      Levenshtein: the fewest insertions, deletions and substitutions of characters that turn s1 into s2, weighted by
+      insert_cost, delete_cost and replace_cost (1 by default). The distance scaled from 0 for equal strings to 1.
+      Distances above score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: insert_cost
+        type: bigint
+        optional: true
+      - name: delete_cost
+        type: bigint
+        optional: true
+      - name: replace_cost
+        type: bigint
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_levenshtein_normalized_similarity
+    kind: scalar
+    description: >
+      Levenshtein: the fewest insertions, deletions and substitutions of characters that turn s1 into s2, weighted by
+      insert_cost, delete_cost and replace_cost (1 by default). The similarity scaled from 0 to 1 for equal strings.
+      Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: insert_cost
+        type: bigint
+        optional: true
+      - name: delete_cost
+        type: bigint
+        optional: true
+      - name: replace_cost
+        type: bigint
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_damerau_levenshtein_distance
+    kind: scalar
+    description: >
+      Damerau-Levenshtein: like Levenshtein, but swapping two characters is one edit, also with edits between them. The
+      distance, 0 if the strings are equal. Distances above score_cutoff are score_cutoff + 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_damerau_levenshtein_similarity
+    kind: scalar
+    description: >
+      Damerau-Levenshtein: like Levenshtein, but swapping two characters is one edit, also with edits between them. The
+      similarity, higher if more alike. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_damerau_levenshtein_normalized_distance
+    kind: scalar
+    description: >
+      Damerau-Levenshtein: like Levenshtein, but swapping two characters is one edit, also with edits between them. The
+      distance scaled from 0 for equal strings to 1. Distances above score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_damerau_levenshtein_normalized_similarity
+    kind: scalar
+    description: >
+      Damerau-Levenshtein: like Levenshtein, but swapping two characters is one edit, also with edits between them. The
+      similarity scaled from 0 to 1 for equal strings. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_osa_distance
+    kind: scalar
+    description: >
+      Optimal String Alignment: like Levenshtein, but swapping two adjacent characters is one edit. The distance, 0 if
+      the strings are equal. Distances above score_cutoff are score_cutoff + 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_osa_similarity
+    kind: scalar
+    description: >
+      Optimal String Alignment: like Levenshtein, but swapping two adjacent characters is one edit. The similarity,
+      higher if more alike. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_osa_normalized_distance
+    kind: scalar
+    description: >
+      Optimal String Alignment: like Levenshtein, but swapping two adjacent characters is one edit. The distance scaled
+      from 0 for equal strings to 1. Distances above score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_osa_normalized_similarity
+    kind: scalar
+    description: >
+      Optimal String Alignment: like Levenshtein, but swapping two adjacent characters is one edit. The similarity
+      scaled from 0 to 1 for equal strings. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_indel_distance
+    kind: scalar
+    description: >
+      Indel: the fewest insertions and deletions of characters that turn s1 into s2. The distance, 0 if the strings are
+      equal. Distances above score_cutoff are score_cutoff + 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_indel_similarity
+    kind: scalar
+    description: >
+      Indel: the fewest insertions and deletions of characters that turn s1 into s2. The similarity, higher if more
+      alike. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_indel_normalized_distance
+    kind: scalar
+    description: >
+      Indel: the fewest insertions and deletions of characters that turn s1 into s2. The distance scaled from 0 for
+      equal strings to 1. Distances above score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_indel_normalized_similarity
+    kind: scalar
+    description: >
+      Indel: the fewest insertions and deletions of characters that turn s1 into s2. The similarity scaled from 0 to 1
+      for equal strings. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_lcs_seq_distance
+    kind: scalar
+    description: >
+      The longest common subsequence: the characters that both strings have in the same order, not necessarily adjacent.
+      The distance, 0 if the strings are equal. Distances above score_cutoff are score_cutoff + 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_lcs_seq_similarity
+    kind: scalar
+    description: >
+      The longest common subsequence: the characters that both strings have in the same order, not necessarily adjacent.
+      The similarity, higher if more alike. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_lcs_seq_normalized_distance
+    kind: scalar
+    description: >
+      The longest common subsequence: the characters that both strings have in the same order, not necessarily adjacent.
+      The distance scaled from 0 for equal strings to 1. Distances above score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_lcs_seq_normalized_similarity
+    kind: scalar
+    description: >
+      The longest common subsequence: the characters that both strings have in the same order, not necessarily adjacent.
+      The similarity scaled from 0 to 1 for equal strings. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_hamming_distance
+    kind: scalar
+    description: >
+      Hamming: the positions where the characters differ. With pad (true by default) the shorter string is padded, else
+      strings of different lengths are an error. The distance, 0 if the strings are equal. Distances above score_cutoff
+      are score_cutoff + 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: pad
+        type: bool
+        optional: true
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_hamming_similarity
+    kind: scalar
+    description: >
+      Hamming: the positions where the characters differ. With pad (true by default) the shorter string is padded, else
+      strings of different lengths are an error. The similarity, higher if more alike. Similarities below score_cutoff
+      are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: pad
+        type: bool
+        optional: true
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_hamming_normalized_distance
+    kind: scalar
+    description: >
+      Hamming: the positions where the characters differ. With pad (true by default) the shorter string is padded, else
+      strings of different lengths are an error. The distance scaled from 0 for equal strings to 1. Distances above
+      score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: pad
+        type: bool
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_hamming_normalized_similarity
+    kind: scalar
+    description: >
+      Hamming: the positions where the characters differ. With pad (true by default) the shorter string is padded, else
+      strings of different lengths are an error. The similarity scaled from 0 to 1 for equal strings. Similarities below
+      score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: pad
+        type: bool
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_jaro_distance
+    kind: scalar
+    description: >
+      Jaro: from the characters in common and their transpositions, for short strings such as names. The distance, from
+      0 for equal strings to 1. Distances above score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_jaro_similarity
+    kind: scalar
+    description: >
+      Jaro: from the characters in common and their transpositions, for short strings such as names. The similarity,
+      from 0 to 1 for equal strings. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_jaro_normalized_distance
+    kind: scalar
+    description: >
+      Jaro: from the characters in common and their transpositions, for short strings such as names. The distance scaled
+      from 0 for equal strings to 1. Distances above score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_jaro_normalized_similarity
+    kind: scalar
+    description: >
+      Jaro: from the characters in common and their transpositions, for short strings such as names. The similarity
+      scaled from 0 to 1 for equal strings. Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_jaro_winkler_distance
+    kind: scalar
+    description: >
+      Jaro-Winkler: Jaro with a bonus for a common prefix of up to 4 characters, weighted by prefix_weight (0.1 by
+      default, at most 0.25). A good default for names. The distance, from 0 for equal strings to 1. Distances above
+      score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: prefix_weight
+        type: double
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_jaro_winkler_similarity
+    kind: scalar
+    description: >
+      Jaro-Winkler: Jaro with a bonus for a common prefix of up to 4 characters, weighted by prefix_weight (0.1 by
+      default, at most 0.25). A good default for names. The similarity, from 0 to 1 for equal strings. Similarities
+      below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: prefix_weight
+        type: double
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_jaro_winkler_normalized_distance
+    kind: scalar
+    description: >
+      Jaro-Winkler: Jaro with a bonus for a common prefix of up to 4 characters, weighted by prefix_weight (0.1 by
+      default, at most 0.25). A good default for names. The distance scaled from 0 for equal strings to 1. Distances
+      above score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: prefix_weight
+        type: double
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_jaro_winkler_normalized_similarity
+    kind: scalar
+    description: >
+      Jaro-Winkler: Jaro with a bonus for a common prefix of up to 4 characters, weighted by prefix_weight (0.1 by
+      default, at most 0.25). A good default for names. The similarity scaled from 0 to 1 for equal strings.
+      Similarities below score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: prefix_weight
+        type: double
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_prefix_distance
+    kind: scalar
+    description: >
+      Prefix: the length of the common prefix. The distance, 0 if the strings are equal. Distances above score_cutoff
+      are score_cutoff + 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_prefix_similarity
+    kind: scalar
+    description: >
+      Prefix: the length of the common prefix. The similarity, higher if more alike. Similarities below score_cutoff are
+      0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_prefix_normalized_distance
+    kind: scalar
+    description: >
+      Prefix: the length of the common prefix. The distance scaled from 0 for equal strings to 1. Distances above
+      score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_prefix_normalized_similarity
+    kind: scalar
+    description: >
+      Prefix: the length of the common prefix. The similarity scaled from 0 to 1 for equal strings. Similarities below
+      score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_postfix_distance
+    kind: scalar
+    description: >
+      Postfix: the length of the common suffix. The distance, 0 if the strings are equal. Distances above score_cutoff
+      are score_cutoff + 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_postfix_similarity
+    kind: scalar
+    description: >
+      Postfix: the length of the common suffix. The similarity, higher if more alike. Similarities below score_cutoff
+      are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: bigint
+        optional: true
+    returns: bigint
+
+  - name: rapidfuzz_postfix_normalized_distance
+    kind: scalar
+    description: >
+      Postfix: the length of the common suffix. The distance scaled from 0 for equal strings to 1. Distances above
+      score_cutoff are 1.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_postfix_normalized_similarity
+    kind: scalar
+    description: >
+      Postfix: the length of the common suffix. The similarity scaled from 0 to 1 for equal strings. Similarities below
+      score_cutoff are 0.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: double
+
+  - name: rapidfuzz_levenshtein_editops
+    kind: scalar
+    description: >
+      The edit operations of Levenshtein that turn s1 into s2, as a JSON array of objects with the operation (replace,
+      insert or delete), s1_pos and s2_pos. Positions count characters from 0; ranges exclude their end.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+    returns: json
+
+  - name: rapidfuzz_levenshtein_opcodes
+    kind: scalar
+    description: >
+      The blocks that turn s1 into s2 by the edits of Levenshtein, as a JSON array of objects with the operation (equal,
+      replace, insert or delete), s1_start, s1_end, s2_start and s2_end. Positions count characters from 0; ranges
+      exclude their end.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+    returns: json
+
+  - name: rapidfuzz_indel_editops
+    kind: scalar
+    description: >
+      The edit operations of Indel that turn s1 into s2, as a JSON array of objects with the operation (insert or
+      delete), s1_pos and s2_pos. Positions count characters from 0; ranges exclude their end.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+    returns: json
+
+  - name: rapidfuzz_indel_opcodes
+    kind: scalar
+    description: >
+      The blocks that turn s1 into s2 by the edits of Indel, as a JSON array of objects with the operation (equal,
+      insert or delete), s1_start, s1_end, s2_start and s2_end. Positions count characters from 0; ranges exclude their
+      end.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+    returns: json
+
+  - name: rapidfuzz_partial_ratio_alignment
+    kind: scalar
+    description: >
+      The partial ratio and the substrings of s1 and s2 that have it, as a JSON object with the score, s1_start, s1_end,
+      s2_start and s2_end. Positions count characters from 0; ranges exclude their end.
+    parameters:
+      - name: s1
+        type: varchar
+      - name: s2
+        type: varchar
+    returns: json
+
+  - name: rapidfuzz_extract
+    kind: scalar
+    description: >
+      The best matches of query among choices, best first, like `rapidfuzz.process.extract` of Python: a JSON array of
+      at most top_k (5 by default) objects with the choice, its score and its choice_index in the list, from 1. scorer
+      names the similarity to rank by, wratio by default: a ratio, e.g. token_set_ratio, or a normalized similarity,
+      e.g. jaro_winkler_normalized_similarity. Choices below score_cutoff and NULL choices are skipped; ties keep the
+      order of the list.
+    parameters:
+      - name: query
+        type: varchar
+      - name: choices
+        type: {name: array, element: varchar}
+      - name: scorer
+        type: varchar
+        optional: true
+      - name: top_k
+        type: bigint
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: json
+
+  - name: rapidfuzz_extract_one
+    kind: scalar
+    description: >
+      The best match of query among choices, like `rapidfuzz.process.extractOne` of Python: a JSON object with the
+      choice, its score and its choice_index in the list, from 1, or NULL if no choice qualifies. scorer names the
+      similarity to rank by, wratio by default: a ratio, e.g. token_set_ratio, or a normalized similarity, e.g.
+      jaro_winkler_normalized_similarity. Choices below score_cutoff and NULL choices are skipped; ties keep the order
+      of the list.
+    parameters:
+      - name: query
+        type: varchar
+      - name: choices
+        type: {name: array, element: varchar}
+      - name: scorer
+        type: varchar
+        optional: true
+      - name: score_cutoff
+        type: double
+        optional: true
+    returns: json
+
+examples:
+  - title: Compare two strings
+    description: The ratio and the weighted ratio of two strings.
+    function: rapidfuzz_wratio
+    statements:
+      - |
+        SELECT rapidfuzz_ratio('this is a test', 'this is a test!'),
+          rapidfuzz_wratio('this is a test', 'this is a new test!!!')
+
+  - title: Count the edits
+    description: The Levenshtein distance of two words, 3, and the edits.
+    function: rapidfuzz_levenshtein_distance
+    statements:
+      - SELECT rapidfuzz_levenshtein_distance('kitten', 'sitting'), rapidfuzz_levenshtein_editops('kitten', 'sitting')
+
+  - title: Find similar names
+    description: The names whose Jaro-Winkler similarity to Jonathan is at least 0.9.
+    function: rapidfuzz_jaro_winkler_similarity
+    statements:
+      - |
+        SELECT name
+        FROM (VALUES ('Jonathan'), ('Johnathan'), ('Jonathon'), ('Nathan')) AS t(name)
+        WHERE rapidfuzz_jaro_winkler_similarity(name, 'Jonathan') >= 0.9
+
+  - title: Pick the best match
+    description: The team that matches a query best.
+    function: rapidfuzz_extract_one
+    statements:
+      - SELECT rapidfuzz_extract_one('cowboys', ['New York Jets', 'New York Giants', 'Dallas Cowboys'])
