@@ -10,25 +10,28 @@ use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use dbdcx::arrow_array::builder::{ListBuilder, StringBuilder};
 use dbdcx::arrow_array::cast::AsArray;
 use dbdcx::arrow_array::types::{Float64Type, Int64Type};
-use dbdcx::arrow_array::{ArrayRef, BooleanArray, Float64Array, Int64Array, RecordBatch, StringArray, new_null_array};
+use dbdcx::arrow_array::{ArrayRef, BooleanArray, Float64Array, Int64Array, RecordBatch, StringArray};
 use dbdcx::arrow_ipc::writer::StreamWriter;
 use dbdcx::arrow_schema::{DataType, Field, Schema};
 use dbdcx_driver::{Argument, Call, Extension, Kind, Session};
 use serde_json::{Value, json};
 
+static EXTENSION: LazyLock<Extension> = LazyLock::new(|| {
+    let path = std::env::var_os("RAPIDFUZZ_WASM").expect("RAPIDFUZZ_WASM is set by bazel test");
+    Extension::load_file(path).unwrap()
+});
+
 /// One session for all tests, whose calls reuse its instance.
 fn session() -> MutexGuard<'static, Session> {
-    static SESSION: LazyLock<Mutex<Session>> = LazyLock::new(|| {
-        let path = std::env::var_os("RAPIDFUZZ_WASM").expect("RAPIDFUZZ_WASM is set by bazel test");
-        Mutex::new(Extension::load_file(path).unwrap().session(1).unwrap())
-    });
+    static SESSION: LazyLock<Mutex<Session>> = LazyLock::new(|| Mutex::new(EXTENSION.session(1).unwrap()));
     SESSION.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
-/// An argument: a column of the batch, or a constant of the call.
+/// An argument: a column of the batch, or a constant of the call, which the driver converts to the type of its
+/// parameter.
 enum Arg {
     Column(ArrayRef),
-    Constant(ArrayRef),
+    Constant(Argument),
 }
 
 /// The results of a call as JSON values, those of JSON parsed, or its error. The columns are next to each other: the
@@ -43,7 +46,7 @@ fn call(function: &str, arguments: Vec<Arg>) -> Result<Vec<Value>, String> {
                 columns.push(column);
             }
             Arg::Column(column) => columns.push(column),
-            Arg::Constant(value) => call.arguments.push(Argument::Constant(value)),
+            Arg::Constant(value) => call.arguments.push(value),
         }
     }
     for argument in &mut call.arguments {
@@ -93,6 +96,11 @@ fn text(value: &str) -> ArrayRef {
     texts(&[Some(value)])
 }
 
+/// A constant string.
+fn constant_text(value: &str) -> Arg {
+    Arg::Constant(Argument::Text(value.to_owned()))
+}
+
 fn int(value: i64) -> ArrayRef {
     Arc::new(Int64Array::from(vec![value]))
 }
@@ -122,32 +130,23 @@ fn lists(lists: &[Option<Vec<Option<&str>>>]) -> ArrayRef {
     Arc::new(builder.finish())
 }
 
-/// The parameters after s1 and s2 of a scorer, with their types: the options and the score cutoff.
-fn parameters(function: &str) -> Vec<(&'static str, DataType)> {
-    let mut parameters = match function {
-        _ if function.starts_with("rapidfuzz_levenshtein_") => vec![
-            ("insert_cost", DataType::Int64),
-            ("delete_cost", DataType::Int64),
-            ("replace_cost", DataType::Int64),
-        ],
-        _ if function.starts_with("rapidfuzz_hamming_") => vec![("pad", DataType::Boolean)],
-        _ if function.starts_with("rapidfuzz_jaro_winkler_") => vec![("prefix_weight", DataType::Float64)],
-        _ => vec![],
-    };
-    let counts =
-        !function.ends_with("ratio") && !function.contains("normalized") && !function.starts_with("rapidfuzz_jaro_");
-    parameters.push(("score_cutoff", if counts { DataType::Int64 } else { DataType::Float64 }));
-    parameters
-}
-
-/// The constants of the parameters after s1 and s2: those named, like `name := value` in DuckDB, else NULL.
+/// The arguments after s1 and s2 of a scorer, its options and its score cutoff: those named, like `name := value` in
+/// DuckDB, and NULL before them. The driver passes NULL for those after them.
 fn options(function: &str, named: &[(&str, ArrayRef)]) -> Vec<Arg> {
-    let parameters = parameters(function).into_iter();
-    let value = |(name, data_type): (&str, DataType)| {
-        let value = named.iter().find(|(named, _)| *named == name);
-        Arg::Constant(value.map_or_else(|| new_null_array(&data_type, 1), |(_, value)| value.clone()))
-    };
-    parameters.map(value).collect()
+    let function = EXTENSION.manifest().functions.iter().find(|f| f.name == function);
+    let parameters = &function.unwrap().parameters[2..];
+    let position = |name: &str| parameters.iter().position(|parameter| parameter.name == name);
+    let given = named
+        .iter()
+        .map(|(name, _)| position(name).unwrap_or_else(|| panic!("no option {name}")));
+    let arguments = given.max().map_or(0, |last| last + 1);
+    parameters[..arguments]
+        .iter()
+        .map(|parameter| {
+            let value = named.iter().find(|(name, _)| *name == parameter.name);
+            Arg::Constant(value.map_or(Argument::Null, |(_, value)| Argument::Constant(value.clone())))
+        })
+        .collect()
 }
 
 /// A scorer of two columns of strings.
@@ -342,15 +341,10 @@ fn null_strings_have_null_scores() {
     let ratios = scores("rapidfuzz_jaro_similarity", &[None, Some("a")], &[Some("a"), None], &[]);
     assert_eq!(ratios, [json!(null), json!(null)]);
     // A constant
-    let mut arguments = vec![Arg::Column(texts(&a)), Arg::Constant(text("sitting"))];
-    arguments.extend(options("rapidfuzz_levenshtein_distance", &[]));
+    let arguments = vec![Arg::Column(texts(&a)), constant_text("sitting")];
     let distances = call("rapidfuzz_levenshtein_distance", arguments).unwrap();
     assert_eq!(distances, [json!(3), json!(null), json!(3), json!(7)]);
-    let arguments = vec![
-        Arg::Constant(text("kitten")),
-        Arg::Column(texts(&b)),
-        Arg::Constant(new_null_array(&DataType::Float64, 1)),
-    ];
+    let arguments = vec![constant_text("kitten"), Arg::Column(texts(&b))];
     let ratios = call("rapidfuzz_ratio", arguments).unwrap();
     assert_eq!(
         ratios,
@@ -361,11 +355,7 @@ fn null_strings_have_null_scores() {
             json!(0.0)
         ]
     );
-    let arguments = vec![
-        Arg::Column(texts(&a)),
-        Arg::Constant(new_null_array(&DataType::Utf8, 1)),
-        Arg::Constant(new_null_array(&DataType::Float64, 1)),
-    ];
+    let arguments = vec![Arg::Column(texts(&a)), Arg::Constant(Argument::Null)];
     assert_eq!(call("rapidfuzz_ratio", arguments).unwrap(), vec![Value::Null; 4]);
 }
 
@@ -489,6 +479,35 @@ fn options_are_constants() {
 }
 
 #[test]
+fn arguments_have_the_types_of_their_parameters() {
+    // An integer for a Double is converted, as in SQL
+    let cutoff = [("score_cutoff", int(97))];
+    assert_eq!(
+        score("rapidfuzz_ratio", "this is a test", "this is a test!", &cutoff),
+        json!(0.0)
+    );
+    // Text is no Bool, a Double no BigInt, a number no Varchar
+    assert_contains(
+        &error("rapidfuzz_hamming_distance", "a", "b", &[("pad", text("false"))]),
+        "argument 3 of rapidfuzz_hamming_distance, pad, is Utf8 and not Boolean",
+    );
+    assert_contains(
+        &error(
+            "rapidfuzz_levenshtein_distance",
+            "a",
+            "b",
+            &[("insert_cost", double(1.5))],
+        ),
+        "argument 3 of rapidfuzz_levenshtein_distance, insert_cost, is Float64 and not Int64",
+    );
+    let arguments = vec![Arg::Column(Arc::new(Int64Array::from(vec![1]))), Arg::Column(text("1"))];
+    assert_contains(
+        &call("rapidfuzz_ratio", arguments).unwrap_err(),
+        "argument 1 of rapidfuzz_ratio, s1, is Int64 and not Utf8",
+    );
+}
+
+#[test]
 fn weighs_the_levenshtein_edits() {
     let kitten = |function: &str, named: &[(&str, ArrayRef)]| score(function, "kitten", "sitting", named);
     let replace = [("replace_cost", int(2))];
@@ -521,7 +540,7 @@ fn weighs_the_levenshtein_edits() {
     // Also with a constant
     let column = texts(&[Some("abc"), Some("abcdef")]);
     for (constant_first, expected) in [(false, [json!(3), json!(0)]), (true, [json!(9), json!(0)])] {
-        let mut arguments = vec![Arg::Column(column.clone()), Arg::Constant(text("abcdef"))];
+        let mut arguments = vec![Arg::Column(column.clone()), constant_text("abcdef")];
         if constant_first {
             arguments.reverse();
         }
@@ -620,15 +639,16 @@ fn try_extract(
     cutoff: Option<f64>,
 ) -> Result<Value, String> {
     let mut arguments = vec![Arg::Column(texts(&[query])), Arg::Column(lists(&[choices]))];
-    arguments.push(Arg::Constant(texts(&[scorer])));
+    let scorer = scorer.map_or(Argument::Null, |scorer| Argument::Text(scorer.into()));
+    arguments.push(Arg::Constant(scorer));
     let function = match top_k {
         Some(top_k) => {
-            arguments.push(Arg::Constant(Arc::new(Int64Array::from(vec![top_k]))));
+            arguments.push(Arg::Constant(top_k.map_or(Argument::Null, Argument::Integer)));
             "rapidfuzz_extract"
         }
         None => "rapidfuzz_extract_one",
     };
-    arguments.push(Arg::Constant(Arc::new(Float64Array::from(vec![cutoff]))));
+    arguments.push(Arg::Constant(cutoff.map_or(Argument::Null, Argument::Float)));
     Ok(call(function, arguments)?.remove(0))
 }
 
@@ -737,8 +757,7 @@ fn extracts_for_every_row() {
     let arguments = vec![
         Arg::Column(queries),
         Arg::Column(choices),
-        Arg::Constant(text("partial_ratio")),
-        Arg::Constant(new_null_array(&DataType::Float64, 1)),
+        constant_text("partial_ratio"),
     ];
     let best = call("rapidfuzz_extract_one", arguments).unwrap();
     let choices: Vec<_> = best.iter().map(|best| best["choice"].clone()).collect();
@@ -754,15 +773,13 @@ fn extracts_for_every_row() {
     // A constant list
     let arguments = vec![
         Arg::Column(texts(&[Some("cowboys")])),
-        Arg::Constant(lists(&[Some(TEAMS.to_vec())])),
-        Arg::Constant(new_null_array(&DataType::Utf8, 1)),
-        Arg::Constant(new_null_array(&DataType::Float64, 1)),
+        Arg::Constant(Argument::Constant(lists(&[Some(TEAMS.to_vec())]))),
     ];
     let mut call = Call::new(Kind::Scalar, "rapidfuzz_extract_one");
     for argument in arguments {
         call.arguments.push(match argument {
             Arg::Column(column) => Argument::Input(input(&[column])),
-            Arg::Constant(value) => Argument::Constant(value),
+            Arg::Constant(value) => value,
         });
     }
     let output = session().run(&call, &()).unwrap();
@@ -948,11 +965,10 @@ fn counts_characters() {
     let words = [Some("cafe"), Some("café"), Some("CAFÉ"), Some("kaffee"), Some("")];
     let distance = "rapidfuzz_levenshtein_distance";
     let column = |constant: &str, first: bool| {
-        let mut arguments = vec![Arg::Column(texts(&words)), Arg::Constant(text(constant))];
+        let mut arguments = vec![Arg::Column(texts(&words)), constant_text(constant)];
         if first {
             arguments.reverse();
         }
-        arguments.extend(options(distance, &[]));
         call(distance, arguments).unwrap()
     };
     assert_eq!(
@@ -960,8 +976,7 @@ fn counts_characters() {
         [json!(1), json!(0), json!(4), json!(4), json!(4)]
     );
     assert_eq!(column("cafe", true), [json!(0), json!(1), json!(4), json!(3), json!(4)]);
-    let mut arguments = vec![Arg::Column(texts(&words)), Arg::Constant(text("café"))];
-    arguments.extend(options("rapidfuzz_ratio", &[]));
+    let arguments = vec![Arg::Column(texts(&words)), constant_text("café")];
     assert_eq!(
         call("rapidfuzz_ratio", arguments).unwrap(),
         [json!(75.0), json!(100.0), json!(0.0), json!(40.0), json!(0.0)]
@@ -1019,7 +1034,7 @@ fn scores_constants_like_columns() {
     for function in scorers() {
         for pattern in ["é日 3f c0ffee 42", "plain ascii 0123"] {
             for constant_first in [false, true] {
-                let mut constant = vec![Arg::Column(texts(&column)), Arg::Constant(text(pattern))];
+                let mut constant = vec![Arg::Column(texts(&column)), constant_text(pattern)];
                 let mut columns = vec![
                     Arg::Column(texts(&column)),
                     Arg::Column(texts(&vec![Some(pattern); column.len()])),
@@ -1028,8 +1043,6 @@ fn scores_constants_like_columns() {
                     constant.reverse();
                     columns.reverse();
                 }
-                constant.extend(options(&function, &[]));
-                columns.extend(options(&function, &[]));
                 assert_eq!(
                     call(&function, constant).unwrap(),
                     call(&function, columns).unwrap(),
@@ -1048,13 +1061,13 @@ fn expected() -> Value {
 }
 
 /// The constant of an option or a cutoff in the JSON of Python.
-fn constant(value: &Value, data_type: &DataType) -> ArrayRef {
-    match (value, data_type) {
-        (Value::Null, _) => new_null_array(data_type, 1),
-        (_, DataType::Int64) => int(value.as_i64().unwrap()),
-        (_, DataType::Float64) => double(value.as_f64().unwrap()),
-        (_, DataType::Boolean) => boolean(value.as_bool().unwrap()),
-        _ => unreachable!(),
+fn constant(value: &Value) -> Argument {
+    match value {
+        Value::Null => Argument::Null,
+        Value::Bool(value) => Argument::Boolean(*value),
+        _ => value
+            .as_i64()
+            .map_or_else(|| Argument::Float(value.as_f64().unwrap()), Argument::Integer),
     }
 }
 
@@ -1069,7 +1082,6 @@ fn scores_like_python() {
         .collect();
     let mut calls = 0;
     for (function, rows) in expected["scores"].as_object().unwrap() {
-        let parameters = parameters(function);
         // The rows by their options and cutoff, which are constants
         let mut groups: BTreeMap<String, Vec<&Value>> = BTreeMap::new();
         for row in rows.as_array().unwrap() {
@@ -1087,11 +1099,7 @@ fn scores_like_python() {
                 .collect();
             let mut arguments = vec![Arg::Column(texts(&s1)), Arg::Column(texts(&s2))];
             let values = options.iter().chain([cutoff]);
-            arguments.extend(
-                values
-                    .zip(&parameters)
-                    .map(|(value, (_, data_type))| Arg::Constant(constant(value, data_type))),
-            );
+            arguments.extend(values.map(|value| Arg::Constant(constant(value))));
             let scores = call(function, arguments).unwrap();
             calls += 1;
             for ((row, score), (s1, s2)) in rows.iter().zip(scores).zip(s1.iter().zip(&s2)) {

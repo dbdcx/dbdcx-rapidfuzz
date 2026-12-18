@@ -1,9 +1,10 @@
-//! The arguments of a call: columns of the batches, or constants of the call. The strings can be either; the options,
-//! like DuckDB's, are constants.
+//! The arguments of a call: columns of the batches, or constants of the call, in the types of the parameters of
+//! dbdcx.yaml, which hosts give. The strings can be either; the options, like DuckDB's, are constants, NULL if the call
+//! leaves them out.
 
 use dbdcx::Error;
 use dbdcx::arrow_array::cast::AsArray;
-use dbdcx::arrow_array::types::{Float32Type, Float64Type, Int16Type, Int32Type, Int64Type};
+use dbdcx::arrow_array::types::{Float64Type, Int64Type};
 use dbdcx::arrow_array::{Array, ArrayRef, GenericListArray, RecordBatch, StringArray};
 use dbdcx::arrow_schema::DataType;
 use dbdcx::functions::{Metadata, read_batch};
@@ -107,10 +108,11 @@ impl Arguments {
         })
     }
 
-    /// The value of an option, None if it is NULL, left out, or not known yet in planning.
+    /// The value of an option, None if it is NULL or not known yet in planning.
     fn option(&self, position: usize, name: &str) -> Result<Option<&ArrayRef>, Error> {
         match self.arguments.get(position) {
-            None | Some(Argument::Unknown) => Ok(None),
+            None => Err(self.error(format!("{name} is missing"))),
+            Some(Argument::Unknown) => Ok(None),
             Some(Argument::Column(_)) => Err(self.error(format!("{name} must be a constant"))),
             Some(Argument::Constant(array)) => Ok((!array.is_empty() && array.is_valid(0)).then_some(array)),
         }
@@ -120,26 +122,20 @@ impl Arguments {
         let Some(array) = self.option(position, name)? else {
             return Ok(None);
         };
-        let value = match array.data_type() {
-            DataType::Int16 => array.as_primitive::<Int16Type>().value(0).into(),
-            DataType::Int32 => array.as_primitive::<Int32Type>().value(0).into(),
-            DataType::Int64 => array.as_primitive::<Int64Type>().value(0),
-            _ => return Err(self.error(format!("{name} must be a BigInt"))),
-        };
-        Ok(Some(value))
+        let integers = array
+            .as_primitive_opt::<Int64Type>()
+            .ok_or_else(|| self.error(format!("{name} must be a BigInt")))?;
+        Ok(Some(integers.value(0)))
     }
 
     pub fn double(&self, position: usize, name: &str) -> Result<Option<f64>, Error> {
         let Some(array) = self.option(position, name)? else {
             return Ok(None);
         };
-        let value = match array.data_type() {
-            DataType::Float32 => array.as_primitive::<Float32Type>().value(0).into(),
-            DataType::Float64 => array.as_primitive::<Float64Type>().value(0),
-            DataType::Int16 | DataType::Int32 | DataType::Int64 => self.integer(position, name)?.unwrap_or(0) as f64,
-            _ => return Err(self.error(format!("{name} must be a Double"))),
-        };
-        Ok(Some(value))
+        let doubles = array
+            .as_primitive_opt::<Float64Type>()
+            .ok_or_else(|| self.error(format!("{name} must be a Double")))?;
+        Ok(Some(doubles.value(0)))
     }
 
     pub fn boolean(&self, position: usize, name: &str) -> Result<Option<bool>, Error> {

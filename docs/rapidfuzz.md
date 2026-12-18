@@ -152,9 +152,9 @@ bazel test //...
   `tests/expected.py` writes it: `uv run --with rapidfuzz==3.14.6 python3 tests/expected.py > tests/expected.json`.
   It also checks that a constant string scores like a column.
 - `unit_test` tests the translations on their own.
-- `browser_test_chromium`, `browser_test_firefox` and `browser_test_webkit` load the extension in browsers. The browser
-  test host of the SDK calls only table functions with string arguments, so they only check that it plans a call; the
-  scores are tested by `scores_test` on the same file.
+- `browser_test_chromium`, `browser_test_firefox` and `browser_test_webkit` run the extension in browsers: ratios,
+  metrics, edit operations and best matches with known results, options and cutoffs as constants, NULLs, and arguments
+  of other types, which the host rejects.
 
 `bazel run @dbdcx//bazel:rustfmt` formats the code.
 
