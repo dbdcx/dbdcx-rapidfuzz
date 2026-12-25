@@ -5,7 +5,7 @@ description: >
   similarities of Levenshtein, Damerau-Levenshtein, OSA, Indel, LCSseq, Hamming, Jaro, Jaro-Winkler, Prefix and Postfix,
   edit operations, and the best matches of a list. Strings are compared by characters, and the scores are those of
   RapidFuzz.
-version: 0.0.1
+version: 0.0.2
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
