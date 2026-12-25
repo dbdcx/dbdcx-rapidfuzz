@@ -155,6 +155,8 @@ bazel test //...
 - `browser_test_chromium`, `browser_test_firefox` and `browser_test_webkit` run the extension in browsers: ratios,
   metrics, edit operations and best matches with known results, options and cutoffs as constants, NULLs, and arguments
   of other types, which the host rejects.
+- `hyper_test_chromium` runs SQL on the extension in Hyper ([tests/hyper.mjs](../tests/hyper.mjs)), with the hyperdb-wasm
+  of the SDK.
 
 `bazel run @dbdcx//bazel:rustfmt` formats the code.
 
