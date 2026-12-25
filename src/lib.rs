@@ -21,7 +21,9 @@ use dbdcx::arrow_array::cast::AsArray;
 use dbdcx::arrow_array::{ArrayRef, RecordBatch};
 use dbdcx::arrow_buffer::Buffer;
 use dbdcx::arrow_schema::{DataType, Field, Schema};
-use dbdcx::functions::{Description, HostContext, Metadata, Reporter, ScalarFunction};
+use dbdcx::functions::{
+    Description, HostContext, Metadata, ScalarFunction, ScalarRunContext, ScalarWork, ScalarWorker,
+};
 use serde::Serialize;
 
 use arguments::{Arguments, Chars};
@@ -47,18 +49,29 @@ impl ScalarFunction for ScoreFunction {
         })
     }
 
-    async fn prepare_evaluator(metadata: &Metadata, _: &Buffer, _: &HostContext) -> Result<Self, Error> {
-        let arguments = Arguments::new(metadata)?.known()?;
+    async fn run(metadata: &Metadata, cx: &mut ScalarRunContext<'_>) -> Result<(), Error> {
+        cx.yield_work(ScalarWork::new(Self::worker).constant_state(metadata.bytes()))
+            .await?;
+        Ok(())
+    }
+}
+
+impl ScoreFunction {
+    async fn worker(state: &Buffer, worker: &mut ScalarWorker<'_>) -> Result<Vec<u8>, Error> {
+        let metadata = Metadata::parse(state.to_vec())?;
+        let arguments = Arguments::new(&metadata)?.known()?;
         let scorer = Scorer::new(&arguments)?;
-        Ok(Self {
+        let mut evaluator = Self {
             arguments,
             scorer,
             s1: Chars::default(),
             s2: Chars::default(),
-        })
+        };
+        worker.map_batches(async |batch, _| evaluator.evaluate(batch)).await?;
+        Ok(Vec::new())
     }
 
-    async fn evaluate(&mut self, batch: &RecordBatch, _: &mut Reporter) -> Result<ArrayRef, Error> {
+    fn evaluate(&mut self, batch: &RecordBatch) -> Result<ArrayRef, Error> {
         let (first, second) = (self.arguments.strings(0, batch)?, self.arguments.strings(1, batch)?);
         let mut score = |row| -> Result<Option<Score>, Error> {
             let (Some(s1), Some(s2)) = (first.get(row), second.get(row)) else {
@@ -142,15 +155,26 @@ impl ScalarFunction for AlignmentFunction {
         json()
     }
 
-    async fn prepare_evaluator(metadata: &Metadata, _: &Buffer, _: &HostContext) -> Result<Self, Error> {
-        Ok(Self {
-            arguments: Arguments::new(metadata)?,
+    async fn run(metadata: &Metadata, cx: &mut ScalarRunContext<'_>) -> Result<(), Error> {
+        cx.yield_work(ScalarWork::new(Self::worker).constant_state(metadata.bytes()))
+            .await?;
+        Ok(())
+    }
+}
+
+impl AlignmentFunction {
+    async fn worker(state: &Buffer, worker: &mut ScalarWorker<'_>) -> Result<Vec<u8>, Error> {
+        let metadata = Metadata::parse(state.to_vec())?;
+        let mut evaluator = Self {
+            arguments: Arguments::new(&metadata)?,
             s1: Chars::default(),
             s2: Chars::default(),
-        })
+        };
+        worker.map_batches(async |batch, _| evaluator.evaluate(batch)).await?;
+        Ok(Vec::new())
     }
 
-    async fn evaluate(&mut self, batch: &RecordBatch, _: &mut Reporter) -> Result<ArrayRef, Error> {
+    fn evaluate(&mut self, batch: &RecordBatch) -> Result<ArrayRef, Error> {
         let (first, second) = (self.arguments.strings(0, batch)?, self.arguments.strings(1, batch)?);
         let mut results = StringBuilder::new();
         let (mut c1, mut c2) = (std::mem::take(&mut self.s1), std::mem::take(&mut self.s2));
@@ -250,13 +274,24 @@ impl ScalarFunction for ExtractFunction {
         json()
     }
 
-    async fn prepare_evaluator(metadata: &Metadata, _: &Buffer, _: &HostContext) -> Result<Self, Error> {
-        let arguments = Arguments::new(metadata)?.known()?;
+    async fn run(metadata: &Metadata, cx: &mut ScalarRunContext<'_>) -> Result<(), Error> {
+        cx.yield_work(ScalarWork::new(Self::worker).constant_state(metadata.bytes()))
+            .await?;
+        Ok(())
+    }
+}
+
+impl ExtractFunction {
+    async fn worker(state: &Buffer, worker: &mut ScalarWorker<'_>) -> Result<Vec<u8>, Error> {
+        let metadata = Metadata::parse(state.to_vec())?;
+        let arguments = Arguments::new(&metadata)?.known()?;
         let extractor = Extractor::new(&arguments)?;
-        Ok(Self { arguments, extractor })
+        let mut evaluator = Self { arguments, extractor };
+        worker.map_batches(async |batch, _| evaluator.evaluate(batch)).await?;
+        Ok(Vec::new())
     }
 
-    async fn evaluate(&mut self, batch: &RecordBatch, _: &mut Reporter) -> Result<ArrayRef, Error> {
+    fn evaluate(&mut self, batch: &RecordBatch) -> Result<ArrayRef, Error> {
         let (queries, lists) = (self.arguments.strings(0, batch)?, self.arguments.lists(1, batch)?);
         let one = self.arguments.function() == "rapidfuzz_extract_one";
         let mut results = StringBuilder::new();
