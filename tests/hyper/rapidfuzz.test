@@ -1,0 +1,27 @@
+query tsv NN
+SELECT rapidfuzz_levenshtein_distance(a, b), rapidfuzz_partial_ratio(a, b)
+FROM (VALUES (1, 'kitten', 'sitting'), (2, 'a test', 'a test!'), (3, NULL, 'x')) AS t(i, a, b)
+WHERE i > 1
+ORDER BY i
+----
+1	100
+NULL	NULL
+
+query N
+SELECT rapidfuzz_levenshtein_distance('kitten', 'sitting')
+----
+3
+
+# The ratio is 96.55
+query tsv II
+SELECT rapidfuzz_ratio(a, 'this is a test!', score_cutoff => 97),
+  rapidfuzz_ratio(a, 'this is a test!', score_cutoff => 96)
+FROM (VALUES ('this is a test')) AS t(a)
+----
+0	97
+
+query N
+SELECT rapidfuzz_extract_one(q, ARRAY['New York Jets', 'New York Giants', 'Dallas Cowboys']) ->> 'choice'
+FROM (VALUES ('cowboys')) AS t(q)
+----
+Dallas Cowboys
