@@ -20,11 +20,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_partial_ratio
@@ -35,11 +38,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_token_sort_ratio
@@ -50,11 +56,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_partial_token_sort_ratio
@@ -63,11 +72,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_token_set_ratio
@@ -78,11 +90,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_partial_token_set_ratio
@@ -93,11 +108,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_token_ratio
@@ -107,11 +125,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_partial_token_ratio
@@ -122,11 +143,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_wratio
@@ -137,11 +161,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_qratio
@@ -152,11 +179,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_levenshtein_distance
@@ -168,20 +198,27 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: insert_cost
         type: bigint
         optional: true
+        description: The cost of inserting a character. Without it, 1.
       - name: delete_cost
         type: bigint
         optional: true
+        description: The cost of deleting a character. Without it, 1.
       - name: replace_cost
         type: bigint
         optional: true
+        description: The cost of replacing a character by another. Without it, 1.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: >
+          The largest distance that counts: distances above it are score_cutoff + 1. Without it, all count.
     returns: bigint
 
   - name: rapidfuzz_levenshtein_similarity
@@ -193,20 +230,26 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: insert_cost
         type: bigint
         optional: true
+        description: The cost of inserting a character. Without it, 1.
       - name: delete_cost
         type: bigint
         optional: true
+        description: The cost of deleting a character. Without it, 1.
       - name: replace_cost
         type: bigint
         optional: true
+        description: The cost of replacing a character by another. Without it, 1.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: bigint
 
   - name: rapidfuzz_levenshtein_normalized_distance
@@ -218,20 +261,26 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: insert_cost
         type: bigint
         optional: true
+        description: The cost of inserting a character. Without it, 1.
       - name: delete_cost
         type: bigint
         optional: true
+        description: The cost of deleting a character. Without it, 1.
       - name: replace_cost
         type: bigint
         optional: true
+        description: The cost of replacing a character by another. Without it, 1.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_levenshtein_normalized_similarity
@@ -243,20 +292,26 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: insert_cost
         type: bigint
         optional: true
+        description: The cost of inserting a character. Without it, 1.
       - name: delete_cost
         type: bigint
         optional: true
+        description: The cost of deleting a character. Without it, 1.
       - name: replace_cost
         type: bigint
         optional: true
+        description: The cost of replacing a character by another. Without it, 1.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_damerau_levenshtein_distance
@@ -267,11 +322,15 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: >
+          The largest distance that counts: distances above it are score_cutoff + 1. Without it, all count.
     returns: bigint
 
   - name: rapidfuzz_damerau_levenshtein_similarity
@@ -282,11 +341,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: bigint
 
   - name: rapidfuzz_damerau_levenshtein_normalized_distance
@@ -297,11 +359,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_damerau_levenshtein_normalized_similarity
@@ -312,11 +377,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_osa_distance
@@ -327,11 +395,15 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: >
+          The largest distance that counts: distances above it are score_cutoff + 1. Without it, all count.
     returns: bigint
 
   - name: rapidfuzz_osa_similarity
@@ -342,11 +414,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: bigint
 
   - name: rapidfuzz_osa_normalized_distance
@@ -357,11 +432,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_osa_normalized_similarity
@@ -372,11 +450,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_indel_distance
@@ -387,11 +468,15 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: >
+          The largest distance that counts: distances above it are score_cutoff + 1. Without it, all count.
     returns: bigint
 
   - name: rapidfuzz_indel_similarity
@@ -402,11 +487,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: bigint
 
   - name: rapidfuzz_indel_normalized_distance
@@ -417,11 +505,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_indel_normalized_similarity
@@ -432,11 +523,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_lcs_seq_distance
@@ -447,11 +541,15 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: >
+          The largest distance that counts: distances above it are score_cutoff + 1. Without it, all count.
     returns: bigint
 
   - name: rapidfuzz_lcs_seq_similarity
@@ -462,11 +560,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: bigint
 
   - name: rapidfuzz_lcs_seq_normalized_distance
@@ -477,11 +578,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_lcs_seq_normalized_similarity
@@ -492,11 +596,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_hamming_distance
@@ -508,14 +615,20 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: pad
         type: bool
         optional: true
+        description: >
+          Whether the shorter string is padded. If false, strings of different lengths are an error. Without it, true.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: >
+          The largest distance that counts: distances above it are score_cutoff + 1. Without it, all count.
     returns: bigint
 
   - name: rapidfuzz_hamming_similarity
@@ -527,14 +640,19 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: pad
         type: bool
         optional: true
+        description: >
+          Whether the shorter string is padded. If false, strings of different lengths are an error. Without it, true.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: bigint
 
   - name: rapidfuzz_hamming_normalized_distance
@@ -546,14 +664,19 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: pad
         type: bool
         optional: true
+        description: >
+          Whether the shorter string is padded. If false, strings of different lengths are an error. Without it, true.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_hamming_normalized_similarity
@@ -565,14 +688,19 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: pad
         type: bool
         optional: true
+        description: >
+          Whether the shorter string is padded. If false, strings of different lengths are an error. Without it, true.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_jaro_distance
@@ -583,11 +711,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_jaro_similarity
@@ -598,11 +729,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_jaro_normalized_distance
@@ -613,11 +747,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_jaro_normalized_similarity
@@ -628,11 +765,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_jaro_winkler_distance
@@ -644,14 +784,18 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: prefix_weight
         type: double
         optional: true
+        description: The weight of the bonus for a common prefix, at most 0.25. Without it, 0.1.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_jaro_winkler_similarity
@@ -663,14 +807,18 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: prefix_weight
         type: double
         optional: true
+        description: The weight of the bonus for a common prefix, at most 0.25. Without it, 0.1.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_jaro_winkler_normalized_distance
@@ -682,14 +830,18 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: prefix_weight
         type: double
         optional: true
+        description: The weight of the bonus for a common prefix, at most 0.25. Without it, 0.1.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_jaro_winkler_normalized_similarity
@@ -701,14 +853,18 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: prefix_weight
         type: double
         optional: true
+        description: The weight of the bonus for a common prefix, at most 0.25. Without it, 0.1.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_prefix_distance
@@ -719,11 +875,15 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: >
+          The largest distance that counts: distances above it are score_cutoff + 1. Without it, all count.
     returns: bigint
 
   - name: rapidfuzz_prefix_similarity
@@ -734,11 +894,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: bigint
 
   - name: rapidfuzz_prefix_normalized_distance
@@ -749,11 +912,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_prefix_normalized_similarity
@@ -764,11 +930,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_postfix_distance
@@ -779,11 +948,15 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: >
+          The largest distance that counts: distances above it are score_cutoff + 1. Without it, all count.
     returns: bigint
 
   - name: rapidfuzz_postfix_similarity
@@ -794,11 +967,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: bigint
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: bigint
 
   - name: rapidfuzz_postfix_normalized_distance
@@ -809,11 +985,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The largest distance that counts: distances above it are 1. Without it, all count."
     returns: double
 
   - name: rapidfuzz_postfix_normalized_similarity
@@ -824,11 +1003,14 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: scores below it are 0. Without it, all count."
     returns: double
 
   - name: rapidfuzz_levenshtein_editops
@@ -839,8 +1021,10 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
     returns: json
 
   - name: rapidfuzz_levenshtein_opcodes
@@ -852,8 +1036,10 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
     returns: json
 
   - name: rapidfuzz_indel_editops
@@ -864,8 +1050,10 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
     returns: json
 
   - name: rapidfuzz_indel_opcodes
@@ -877,8 +1065,10 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
     returns: json
 
   - name: rapidfuzz_partial_ratio_alignment
@@ -889,8 +1079,10 @@ functions:
     parameters:
       - name: s1
         type: varchar
+        description: The first string.
       - name: s2
         type: varchar
+        description: The second string.
     returns: json
 
   - name: rapidfuzz_extract
@@ -904,17 +1096,24 @@ functions:
     parameters:
       - name: query
         type: varchar
+        description: The string to find matches for.
       - name: choices
         type: {name: array, element: varchar}
+        description: The strings to choose from. NULLs are skipped.
       - name: scorer
         type: varchar
         optional: true
+        description: >
+          The similarity to rank by: a ratio, e.g. token_set_ratio, or a normalized similarity, e.g.
+          jaro_winkler_normalized_similarity. Without it, wratio.
       - name: top_k
         type: bigint
         optional: true
+        description: The most matches to return. Without it, 5.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: choices below it are skipped. Without it, all count."
     returns: json
 
   - name: rapidfuzz_extract_one
@@ -928,14 +1127,20 @@ functions:
     parameters:
       - name: query
         type: varchar
+        description: The string to find matches for.
       - name: choices
         type: {name: array, element: varchar}
+        description: The strings to choose from. NULLs are skipped.
       - name: scorer
         type: varchar
         optional: true
+        description: >
+          The similarity to rank by: a ratio, e.g. token_set_ratio, or a normalized similarity, e.g.
+          jaro_winkler_normalized_similarity. Without it, wratio.
       - name: score_cutoff
         type: double
         optional: true
+        description: "The lowest score that counts: choices below it are skipped. Without it, all count."
     returns: json
 
 examples:
